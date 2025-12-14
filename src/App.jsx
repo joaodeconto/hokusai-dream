@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { HypnoticCanvas } from './components/HypnoticCanvas';
+import { WaveCanvas } from './components/WaveCanvas';
 import { TouchOverlay } from './components/TouchOverlay';
 import { soundEngine } from './audio/SoundEngine';
 
@@ -22,6 +21,14 @@ function App() {
     });
   }, [params]);
 
+  const [feedback, setFeedback] = useState({ label: '', value: '' });
+  const [activeZone, setActiveZone] = useState(null);
+
+  const handleFeedback = (zone, fb) => {
+    setActiveZone(zone);
+    if (fb) setFeedback(fb);
+  };
+
   const startAudio = () => {
     soundEngine.init();
     soundEngine.resume();
@@ -29,17 +36,16 @@ function App() {
 
   return (
     <div className="relative w-full h-full overflow-hidden bg-black select-none">
-      <HypnoticCanvas
+      <WaveCanvas
         hue={params.hue}
         intensity={params.intensity}
         speed={params.speed}
         surprise={params.surprise}
-      />
-      <TouchOverlay
-        params={params}
         onParamChange={setParams}
+        onFeedback={handleFeedback}
         onStartAudio={startAudio}
       />
+      <TouchOverlay activeZone={activeZone} feedback={feedback} />
     </div>
   );
 }
